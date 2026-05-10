@@ -16,12 +16,6 @@ RUN pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt
 # Copy project
 COPY . .
 
-# Tell Django which settings to use at build time (needed for collectstatic)
-ENV DJANGO_SETTINGS_MODULE=config.settings.production
-
-# Collect static files
-RUN python manage.py collectstatic --noinput
-
 EXPOSE 8000
 
 CMD ["gunicorn", "config.wsgi:application", \

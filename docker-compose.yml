@@ -5,7 +5,7 @@ name: peap
 x-env: &env
   env_file:
     - ./backend/.env
-    
+
 services:
 
   # ── React build (runs once, then exits) ──────────────────
@@ -19,16 +19,14 @@ services:
   # ── PostgreSQL ───────────────────────────────────────────
   db:
     image: postgres:16-alpine
-    env_file:
-      - ./backend/.env
     environment:
-      POSTGRES_DB:       ${DB_NAME}
-      POSTGRES_USER:     ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB:       peap_db
+      POSTGRES_USER:     peap_user
+      POSTGRES_PASSWORD: king001u@qeer1234
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U peap_user -d peap_db"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -45,14 +43,23 @@ services:
       DJANGO_SETTINGS_MODULE: config.settings.production
     volumes:
       - ./backend/media:/app/media
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             gunicorn config.wsgi:application
+             --workers 3
+             --bind 0.0.0.0:8000
+             --log-level info
+             --access-logfile -
+             --error-logfile -"
     depends_on:
       db:
         condition: service_healthy
       frontend:
         condition: service_completed_successfully
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/ || exit 1"]
-      interval: 10s
+      test: ["CMD-SHELL", "curl -fs http://localhost:8000/admin/ || exit 1"]
+      interval: 15s
       timeout: 5s
       retries: 5
     restart: unless-stopped
