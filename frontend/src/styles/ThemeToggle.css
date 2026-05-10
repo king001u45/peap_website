@@ -1,0 +1,408 @@
+/* ============================================================================
+   MODERN THEME TOGGLE STYLES
+   ============================================================================
+   
+   Multiple variants:
+   - toggle: Traditional switch (default)
+   - button: Icon button
+   - dropdown: Dropdown menu with system option
+============================================================================ */
+
+/* ============================================================================
+   COMMON STYLES
+============================================================================ */
+
+.theme-toggle-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.theme-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.theme-toggle-icon-placeholder {
+  width: 3.5rem;
+  height: 2rem;
+  border-radius: 9999px;
+  background: var(--gray-200);
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* ============================================================================
+   TOGGLE VARIANT (Switch Style)
+============================================================================ */
+
+.theme-toggle.modern {
+  position: relative;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  transition: transform var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.theme-toggle.modern:hover {
+  transform: scale(1.05);
+}
+
+.theme-toggle.modern:active {
+  transform: scale(0.95);
+}
+
+.theme-toggle.modern:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Toggle Track */
+.theme-toggle-track {
+  position: relative;
+  width: 3.5rem;
+  height: 2rem;
+  background: linear-gradient(135deg, var(--gray-200) 0%, var(--gray-300) 100%);
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.1),
+    0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: all var(--transition-base);
+  border: 1px solid var(--border-medium);
+}
+
+[data-theme="dark"] .theme-toggle-track {
+  background: linear-gradient(135deg, var(--gray-700) 0%, var(--gray-600) 100%);
+  border-color: var(--border-strong);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.3),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* Toggle Thumb */
+.theme-toggle-thumb {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-bounce);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    0 1px 2px rgba(251, 191, 36, 0.5);
+}
+
+.theme-toggle-thumb.dark {
+  left: 1.75rem;
+  background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    0 1px 2px rgba(96, 165, 250, 0.5);
+}
+
+/* Theme Icons */
+.theme-icon {
+  color: white;
+  animation: iconFadeIn var(--transition-base) ease;
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.5));
+}
+
+@keyframes iconFadeIn {
+  from {
+    transform: rotate(-90deg) scale(0.5);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+.theme-icon.sun {
+  filter: drop-shadow(0 0 3px rgba(251, 191, 36, 0.6));
+}
+
+.theme-icon.moon {
+  filter: drop-shadow(0 0 3px rgba(96, 165, 250, 0.6));
+}
+
+/* Hover Effects */
+.theme-toggle.modern:hover .theme-toggle-thumb {
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.3),
+    0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.theme-toggle.modern:hover .theme-icon.sun {
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 1));
+}
+
+.theme-toggle.modern:hover .theme-icon.moon {
+  filter: drop-shadow(0 0 6px rgba(96, 165, 250, 1));
+}
+
+/* ============================================================================
+   BUTTON VARIANT (Icon Button Style)
+============================================================================ */
+
+.theme-button.modern {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-medium);
+  border-radius: 0.75rem;
+  padding: 0.625rem;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  box-shadow: var(--shadow-sm);
+}
+
+.theme-button.modern:hover {
+  background: var(--bg-secondary);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.theme-button.modern:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+.theme-button.modern:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.theme-button-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--text-secondary);
+  transition: color var(--transition-fast);
+}
+
+.theme-button.modern:hover .theme-button-icon {
+  color: var(--text-primary);
+}
+
+.theme-button.modern .theme-icon.sun {
+  color: #f59e0b;
+  filter: none;
+}
+
+.theme-button.modern .theme-icon.moon {
+  color: #3b82f6;
+  filter: none;
+}
+
+.theme-button.modern .theme-icon.system {
+  color: var(--text-secondary);
+  filter: none;
+}
+
+/* ============================================================================
+   DROPDOWN VARIANT
+============================================================================ */
+
+.theme-dropdown-trigger.modern {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-medium);
+  border-radius: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.theme-dropdown-trigger.modern:hover {
+  background: var(--bg-secondary);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.theme-dropdown-trigger.modern:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.theme-dropdown-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+}
+
+.theme-dropdown-menu.modern {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 0.75rem;
+  padding: 0.5rem;
+  box-shadow: var(--shadow-xl);
+  z-index: 50;
+  min-width: 10rem;
+  backdrop-filter: var(--backdrop-blur);
+  -webkit-backdrop-filter: var(--backdrop-blur);
+  animation: dropdownSlideIn var(--transition-base) ease;
+}
+
+@keyframes dropdownSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  background: none;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+  text-align: left;
+}
+
+.theme-option:hover {
+  background: var(--hover-overlay);
+  color: var(--text-primary);
+}
+
+.theme-option.active {
+  background: var(--primary-100);
+  color: var(--primary-700);
+}
+
+[data-theme="dark"] .theme-option.active {
+  background: var(--primary-900);
+  color: var(--primary-200);
+}
+
+.theme-option svg {
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   RESPONSIVE DESIGN
+============================================================================ */
+
+@media (max-width: 767px) {
+  .theme-toggle-track {
+    width: 3rem;
+    height: 1.75rem;
+  }
+
+  .theme-toggle-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .theme-toggle-thumb.dark {
+    left: 1.5rem;
+  }
+
+  .theme-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+
+  .theme-button.modern,
+  .theme-dropdown-trigger.modern {
+    padding: 0.5rem;
+  }
+
+  .theme-dropdown-menu.modern {
+    min-width: 9rem;
+  }
+}
+
+/* ============================================================================
+   ACCESSIBILITY
+============================================================================ */
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .theme-toggle-track,
+  .theme-button.modern,
+  .theme-dropdown-trigger.modern {
+    border-width: 2px;
+  }
+
+  .theme-toggle-thumb {
+    border: 2px solid white;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle.modern,
+  .theme-toggle-thumb,
+  .theme-icon,
+  .theme-button.modern,
+  .theme-dropdown-trigger.modern,
+  .theme-dropdown-menu.modern,
+  .theme-option {
+    transition: none;
+    animation: none;
+  }
+
+  .theme-toggle-thumb {
+    transition: left var(--transition-fast);
+  }
+}
+
+/* ============================================================================
+   PRINT STYLES
+============================================================================ */
+
+@media print {
+  .theme-toggle-wrapper {
+    display: none;
+  }
+}

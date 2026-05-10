@@ -1,0 +1,163 @@
+
+
+====================================================
+  PEAP Technologies — Server Setup & Start Guide
+====================================================
+
+REQUIREMENTS
+------------
+  Backend : Python 3.10+
+  Frontend: Node.js 18+
+  OS      : Linux / macOS / WSL
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  BACKEND SETUP  (run once)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Go into the backend folder:
+     cd peap/backend
+
+2. Create and activate a virtual environment:
+     python3 -m venv .venv
+     source .venv/bin/activate
+
+3. Install dependencies:
+     pip install -r requirements.txt
+
+4. Run migrations (creates the database):
+     python manage.py migrate
+
+5. Create a superuser (admin account):
+     python manage.py createsuperuser
+
+   ⚠  IMPORTANT: After creating the superuser, go to:
+      http://127.0.0.1:8000/admin/
+      → Accounts → Users → click your user → set Role to "admin"
+      (new users default to "customer")
+
+6. Fetch the live UGX/USD exchange rate right away (optional):
+     python manage.py shell -c "from core.tasks import fetch_exchange_rate; fetch_exchange_rate()"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STARTING THE BACKEND
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+You need TWO terminal windows running at the same time:
+
+  Terminal 1 — Django dev server:
+    cd peap/backend
+    source .venv/bin/activate
+    python manage.py runserver
+
+  Terminal 2 — Django-Q task worker (background jobs & scheduled tasks):
+    cd peap/backend
+    source .venv/bin/activate
+    python manage.py qcluster
+
+  Backend will be available at: http://127.0.0.1:8000
+  API docs (Swagger):           http://127.0.0.1:8000/api/docs/
+  Django admin:                 http://127.0.0.1:8000/admin/
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  FRONTEND SETUP  (run once)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Go into the frontend folder:
+     cd peap/frontend
+
+2. Install dependencies:
+     npm install
+
+3. Check your .env file — it should contain:
+     VITE_API_URL=http://localhost:8000/api
+
+   If your backend runs on a different IP (e.g. on your local network),
+   change 'localhost' to your machine's IP address.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  STARTING THE FRONTEND
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Terminal 3 — Vite dev server:
+    cd peap/frontend
+    npm run dev
+
+  Frontend will be available at: http://localhost:5173
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  CURRENCY (UGX / USD)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  All prices are stored in Uganda Shillings (UGX) in the database.
+  USD is shown as a live-converted approximation.
+
+  The exchange rate auto-fetches daily from frankfurter.app via Django-Q.
+  To update it manually at any time:
+    python manage.py shell -c "from core.tasks import fetch_exchange_rate; fetch_exchange_rate()"
+
+  To change the currency, edit:
+    Backend : backend/core/currency.py
+    Frontend: frontend/src/config/currency.js
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  QUICK REFERENCE — ALL TERMINAL COMMANDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  # Backend (Django)
+  cd peap/backend && source .venv/bin/activate
+  python manage.py runserver          ← main server
+  python manage.py qcluster           ← background task worker
+  python manage.py migrate            ← apply DB migrations
+  python manage.py createsuperuser    ← create admin user
+
+  # Frontend (React/Vite)
+  cd peap/frontend
+  npm install                         ← first time only
+  npm run dev                         ← start dev server
+  npm run build                       ← build for production
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ROLE REFERENCE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  customer    → can register via /register, submits repair requests
+  technician  → created by admin/manager via admin panel or API
+  manager     → created by admin via admin panel or API
+  admin       → set manually in /admin/ after createsuperuser
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  TROUBLESHOOTING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  "No installed app with label 'core'"
+    → Run: python manage.py migrate
+    → Make sure you're in the backend/ folder with .venv active
+
+  "CORS error" in browser
+    → Check VITE_API_URL in frontend/.env matches your backend address
+    → Restart the Vite dev server after changing .env
+
+  "Module not found" (frontend)
+    → Run: npm install   in the frontend/ folder
+
+  Prices showing as fallback (UGX 3,700 per USD)
+    → The exchange rate hasn't been fetched yet. Run:
+      python manage.py shell -c "from core.tasks import fetch_exchange_rate; fetch_exchange_rate()"
+    → Or start qcluster — it will fetch on the next daily run
+
+
+
+# First time
+docker compose up --build
+docker compose exec backend python manage.py createsuperuser
+
+# Every day after
+docker compose up -d

@@ -1,0 +1,14 @@
+django-cors-headers
+django-q2
+Django
+djangorestframework-simplejwt
+djangorestframework
+drf-spectacular
+gunicorn
+Pillow
+psycopg2-binary
+pyotp
+python-decouple
+qrcode
+reportlab
+requests
