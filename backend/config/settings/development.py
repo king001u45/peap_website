@@ -1,5 +1,8 @@
 from .base import *
 
+print("RUNNING IN DEVELOPMENT")
+
+
 DEBUG = True
 
 ALLOWED_HOSTS = ['*']

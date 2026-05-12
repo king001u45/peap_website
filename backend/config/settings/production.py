@@ -1,5 +1,8 @@
 from .base import *
 
+
+print("RUNNING IN PRODUCTION")
+
 DEBUG = False
 
 ALLOWED_HOSTS = config(

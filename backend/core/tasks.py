@@ -6,7 +6,6 @@ and stores it in the ExchangeRate table.
 Schedule this in Django-Q to run once daily.
 """
 import requests
-from django.utils import timezone
 
 
 def fetch_exchange_rate():
