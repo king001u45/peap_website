@@ -8,6 +8,8 @@
  * The exchange rate is fetched live from the backend on app load.
  */
 
+import { getApiBaseUrl, isNgrokHost } from './api'
+
 // ── Internal state (populated on app load via loadCurrencyConfig) ────────────
 let _rate = 3700      // fallback UGX per 1 USD
 let _loaded = false
@@ -86,9 +88,8 @@ export const formatPriceRange = (minUGX, maxUGX) => {
  */
 export const loadCurrencyConfig = async () => {
   try {
-    const res = await fetch(
-      `${import.meta.env.VITE_API_URL || 'http://localhost:8000/api'}/currency/`
-    )
+    const headers = isNgrokHost() ? { 'ngrok-skip-browser-warning': '1' } : {}
+    const res = await fetch(`${getApiBaseUrl()}/currency/`, { headers })
     const data = await res.json()
     if (data.rate_ugx_per_usd) {
       setRate(data.rate_ugx_per_usd)

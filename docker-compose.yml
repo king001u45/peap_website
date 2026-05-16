@@ -12,7 +12,8 @@ services:
       context: ./frontend
       dockerfile: ../frontend.Dockerfile
     volumes:
-      - frontend_dist:/dist
+      - frontend_dist:/web
+    command: ["sh", "-c", "cp -a /assets/. /web/ && echo 'Frontend build copied to volume'"]
 
   # ── PostgreSQL ───────────────────────────────────────────
   db:

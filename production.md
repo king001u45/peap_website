@@ -262,6 +262,9 @@ DB_PORT=5432
 ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
 CORS_ALLOWED_ORIGINS=https://yourdomain.com,https://www.yourdomain.com
 
+# Frontend is built with VITE_API_URL=/api (see frontend.Dockerfile).
+# Do not point the SPA at http://localhost:8000 in production.
+
 EMAIL_HOST=smtp.sendgrid.net
 EMAIL_PORT=587
 EMAIL_HOST_USER=apikey
@@ -424,10 +427,35 @@ docker compose exec nginx nginx -t
 
 ---
 
+## Pre-launch smoke test (optional: ngrok on production stack)
+
+Use this only to verify the **production** Docker stack before your domain and SSL are ready.
+Do not run `npm run dev` or `runserver` for public access.
+
+```bash
+docker compose up --build -d
+ngrok http 80
+```
+
+Open the ngrok **https** URL in the browser. Register/login should hit `https://<tunnel>/api/...`
+(same host as the SPA). `production.py` already allows ngrok hostnames and CORS via regex;
+rebuild/restart after code changes:
+
+```bash
+docker compose up --build -d
+docker compose restart backend
+```
+
+For go-live, replace ngrok with your real domain in `ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS`.
+
+---
+
 ## Troubleshooting
 
 | Problem | Likely cause | Fix |
 |---|---|---|
+| Login/register fails with generic error | API not reachable (wrong URL or stack down) | Use domain or `ngrok http 80`; confirm `docker compose ps` all healthy |
+| CORS error on register | `CORS_ALLOWED_ORIGINS` missing your https domain | Add `https://yourdomain.com` to `backend/.env`, restart backend |
 | Site not loading at all | Port forwarding not set up | Double-check router rules and local IP |
 | SSL error in browser | Cert not mounted or wrong path | Check `/etc/letsencrypt` is mounted in compose |
 | 502 Bad Gateway | Backend not ready yet | Run `docker compose logs backend` |

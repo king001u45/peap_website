@@ -24,6 +24,18 @@ CORS_ALLOWED_ORIGINS = config(
     "CORS_ALLOWED_ORIGINS", cast=lambda v: [s.strip() for s in v.split(",")]
 )
 
+# Dev ports (5173, 3000) and any ngrok tunnel URL — avoids editing .env on every new tunnel
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https?://localhost(:\d+)?$",
+    r"^https?://127\.0\.0\.1(:\d+)?$",
+    r"^https://[a-z0-9-]+\.ngrok-free\.(app|dev)$",
+    r"^https://[a-z0-9-]+\.ngrok\.io$",
+]
+
+# ngrok subdomains change each session unless you use a reserved domain
+_extra_hosts = [".ngrok.io", ".ngrok-free.app", ".ngrok-free.dev"]
+ALLOWED_HOSTS = list(dict.fromkeys([*_extra_hosts, *ALLOWED_HOSTS]))
+
 # Email
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = config("EMAIL_HOST", default="smtp.sendgrid.net")

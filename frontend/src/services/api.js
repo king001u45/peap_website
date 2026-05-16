@@ -1,12 +1,18 @@
 import axios from 'axios'
-// import useAuthStore from "../store/authStore.js";
 import useAuthStore from '../store/authStore'
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
+import { getApiBaseUrl, isNgrokHost } from '../config/api'
+
+const BASE_URL = getApiBaseUrl()
 
 const api = axios.create({
   baseURL: BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 })
+
+// ngrok free tier: skip interstitial on API calls from the browser
+if (typeof window !== 'undefined' && isNgrokHost()) {
+  api.defaults.headers.common['ngrok-skip-browser-warning'] = '1'
+}
 
 // ── Request interceptor: attach access token ────────────────────────────────
 api.interceptors.request.use(

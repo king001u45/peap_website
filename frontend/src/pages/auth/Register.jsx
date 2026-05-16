@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { UserPlus } from 'lucide-react'
 import { authAPI } from '../../services/api'
+import { getApiErrorMessage } from '../../config/api'
 import useAuthStore from '../../store/authStore'
 import '../../styles/Register.css'
 
@@ -40,18 +41,7 @@ const Register = () => {
       }
     },
     onError: (error) => {
-      const data = error.response?.data
-      if (data && typeof data === 'object') {
-        // Show first field error
-        const firstError = Object.entries(data)[0]
-        if (firstError) {
-          const [field, msgs] = firstError
-          const msg = Array.isArray(msgs) ? msgs[0] : msgs
-          toast.error(`${field}: ${msg}`)
-          return
-        }
-      }
-      toast.error(data?.detail || 'Registration failed')
+      toast.error(getApiErrorMessage(error, 'Registration failed'))
     },
   })
 

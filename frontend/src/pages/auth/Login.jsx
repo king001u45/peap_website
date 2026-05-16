@@ -5,6 +5,7 @@ import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { LogIn, User, UserCog, Shield, KeyRound } from 'lucide-react'
 import { authAPI } from '../../services/api'
+import { getApiErrorMessage } from '../../config/api'
 import useAuthStore from '../../store/authStore'
 import '../../styles/Login.css'
 
@@ -55,8 +56,7 @@ const Login = () => {
       navigate('/dashboard')
     },
     onError: (error) => {
-      const msg = error.response?.data?.detail || 'Invalid username or password'
-      toast.error(typeof msg === 'string' ? msg : 'Login failed')
+      toast.error(getApiErrorMessage(error, 'Invalid username or password'))
     },
   })
 
