@@ -1,19 +1,12 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Tv, ArrowRight, CheckCircle, DollarSign } from 'lucide-react'
+import { Tv, ArrowRight, CheckCircle } from 'lucide-react'
+import { REPAIR_SERVICES } from '../../config/prices'
+import ServicePrice from '../../components/repair/ServicePrice'
 import '../../styles/RepairTVs.css'
 
 const RepairTVs = () => {
-  const services = [
-    { 'name': 'Screen Replacement', 'desc': 'All types of TV screens', 'price': '299.99' },
-    { 'name': 'Backlight Repair', 'desc': 'LED backlight strip replacement', 'price': '149.99' },
-    { 'name': 'Power Supply Repair', 'desc': 'Fix power board issues', 'price': '99.99' },
-    { 'name': 'HDMI Port Repair', 'desc': 'Replace damaged ports', 'price': '79.99' },
-    { 'name': 'Sound Issues', 'desc': 'Internal speaker repairs', 'price': '89.99' },
-    { 'name': 'Smart TV Software', 'desc': 'Firmware updates and fixes', 'price': '59.99' },
-    { 'name': 'Monitor Calibration', 'desc': 'Color and display settings', 'price': '69.99' },
-    { 'name': 'Stand/Mount Repair', 'desc': 'Wall mount and stand fixes', 'price': '49.99' }
-  ]
+  const services = REPAIR_SERVICES.tvs
 
   const features = [
     'Free pickup and delivery service',
@@ -60,8 +53,7 @@ const RepairTVs = () => {
               <p className="service-desc">{service.desc}</p>
               <div className="service-footer">
                 <div className="service-price">
-                  <DollarSign className="icon-sm" />
-                  <span>{service.price}</span>
+                  <ServicePrice priceUgx={service.priceUgx} />
                 </div>
                 <Link to="/repairs/new" state={{ service }} className="service-book-link">
                   Book Now

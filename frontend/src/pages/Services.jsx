@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import '../styles/Services.css'
-import { formatPrice } from '../config/currency'
+import { CATALOG_SERVICES, getServicePriceUgx } from '../config/prices'
+import ServicePrice from '../components/repair/ServicePrice'
 import { useQuery } from '@tanstack/react-query'
 import '../styles/Services.css'
 import { Link } from 'react-router-dom'
@@ -35,119 +36,9 @@ const Services = () => {
     { id: 'other', name: 'Other Electronics', icon: <HardDrive className="w-5 h-5" /> }
   ]
 
-  // Default services if backend doesn't have any
-  const defaultServices = [
-    {
-      id: 1,
-      name: 'Smartphone Screen Replacement',
-      description: 'Professional screen replacement for all smartphone brands including iPhone, Samsung, Huawei, and more',
-      category: 'phone',
-      price: 89.99,
-      estimated_time: 60,
-      icon: 'smartphone'
-    },
-    {
-      id: 2,
-      name: 'Laptop Battery Replacement',
-      description: 'Replace old or faulty laptop batteries with genuine or compatible parts',
-      category: 'computer',
-      price: 79.99,
-      estimated_time: 45,
-      icon: 'battery'
-    },
-    {
-      id: 3,
-      name: 'Tablet Glass Repair',
-      description: 'Repair cracked or broken tablet screens for iPad, Samsung Galaxy Tab, and other tablets',
-      category: 'tablet',
-      price: 129.99,
-      estimated_time: 90,
-      icon: 'tablet'
-    },
-    {
-      id: 4,
-      name: 'Speaker Repair & Reconing',
-      description: 'Repair blown speakers, recone woofers, and fix audio distortion issues',
-      category: 'audio',
-      price: 59.99,
-      estimated_time: 120,
-      icon: 'speaker'
-    },
-    {
-      id: 5,
-      name: 'Fan Motor Replacement',
-      description: 'Replace faulty fan motors in ceiling fans, standing fans, and ventilation systems',
-      category: 'appliance',
-      price: 49.99,
-      estimated_time: 60,
-      icon: 'fan'
-    },
-    {
-      id: 6,
-      name: 'TV Screen Repair',
-      description: 'Fix LED/LCD/OLED TV screens, backlight issues, and display problems',
-      category: 'display',
-      price: 149.99,
-      estimated_time: 180,
-      icon: 'tv'
-    },
-    {
-      id: 7,
-      name: 'Headphone Jack Repair',
-      description: 'Fix broken headphone jacks, charging ports, and audio connectivity issues',
-      category: 'audio',
-      price: 39.99,
-      estimated_time: 30,
-      icon: 'headphones'
-    },
-    {
-      id: 8,
-      name: 'Computer Hard Drive Recovery',
-      description: 'Data recovery and hard drive replacement services for desktops and laptops',
-      category: 'computer',
-      price: 99.99,
-      estimated_time: 240,
-      icon: 'harddrive'
-    },
-    {
-      id: 9,
-      name: 'Printer Maintenance',
-      description: 'Cleaning, calibration, and repair services for inkjet and laser printers',
-      category: 'other',
-      price: 44.99,
-      estimated_time: 60,
-      icon: 'printer'
-    },
-    {
-      id: 10,
-      name: 'Camera Lens Repair',
-      description: 'Repair camera lenses, sensor cleaning, and focus mechanism fixes',
-      category: 'other',
-      price: 89.99,
-      estimated_time: 90,
-      icon: 'camera'
-    },
-    {
-      id: 11,
-      name: 'Monitor Display Issues',
-      description: 'Fix flickering, dead pixels, color issues, and backlight problems in monitors',
-      category: 'display',
-      price: 79.99,
-      estimated_time: 120,
-      icon: 'monitor'
-    },
-    {
-      id: 12,
-      name: 'General Electronics Diagnosis',
-      description: 'Complete diagnostic service to identify issues with any electronic device',
-      category: 'other',
-      price: 29.99,
-      estimated_time: 30,
-      icon: 'search'
-    }
-  ]
-
-  const services = servicesData?.services || defaultServices
+  const services = servicesData?.services?.length
+    ? servicesData.services.map((s) => ({ ...s, priceUgx: getServicePriceUgx(s) }))
+    : CATALOG_SERVICES
 
   const filteredServices = services.filter(service => {
     const matchesSearch = service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -250,7 +141,9 @@ const Services = () => {
                   <div className="service-info">
                     <div className="service-price">
                       <DollarSign className="icon-xs" />
-                      <span className="price-value">{formatPrice(service.price)}</span>
+                      <span className="price-value">
+                        <ServicePrice priceUgx={getServicePriceUgx(service)} />
+                      </span>
                     </div>
 
                     {service.estimated_time && (

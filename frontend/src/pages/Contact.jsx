@@ -3,6 +3,8 @@ import { useForm } from 'react-hook-form'
 import toast from 'react-hot-toast'
 import { MapPin, Phone, Mail, Clock, Send, MessageSquare, Bot, X } from 'lucide-react'
 import '../styles/Contact.css'
+import useAuthStore from '../store/authStore'
+import { aiAPI } from '../services/api'
 
 const Contact = () => {
     const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm()
@@ -11,6 +13,10 @@ const Contact = () => {
         { role: 'assistant', content: 'Hello! I\'m your AI assistant. How can I help you today?' }
     ])
     const [aiInput, setAiInput] = useState('')
+    const [aiNote, setAiNote] = useState('')
+    const [aiLoading, setAiLoading] = useState(false)
+    const [aiError, setAiError] = useState(null)
+    const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
 
     const contactInfo = [
         {
@@ -47,27 +53,34 @@ const Contact = () => {
         reset()
     }
 
-    const handleAISubmit = (e) => {
+    const handleAISubmit = async (e) => {
         e.preventDefault()
         if (!aiInput.trim()) return
 
-        // Add user message
-        setAiMessages([...aiMessages, { role: 'user', content: aiInput }])
+        setAiError(null)
+        setAiLoading(true)
 
-        // Simulate AI response (this will be connected to backend later)
-        setTimeout(() => {
-            const responses = [
-                'Thank you for your question! Our team will configure advanced AI responses soon. For now, please use the contact form or call us directly.',
-                'I\'m currently in beta mode. For immediate assistance, please call us at +256 745 865 971 or fill out the contact form.',
-                'Great question! While I\'m learning to answer more complex queries, our human team is always available via phone or the contact form below.'
-            ]
-            setAiMessages(prev => [...prev, {
-                role: 'assistant',
-                content: responses[Math.floor(Math.random() * responses.length)]
-            }])
-        }, 1000)
+        const nextMessages = [...aiMessages, { role: 'user', content: aiInput }]
+        setAiMessages(nextMessages)
 
-        setAiInput('')
+        try {
+            const response = await aiAPI.chat({
+                messages: nextMessages,
+                note: aiNote?.trim() || undefined,
+            })
+            const assistantReply = response.data?.reply || 'Sorry, the assistant could not respond. Please try again later.'
+
+            setAiMessages((prev) => [
+                ...prev,
+                { role: 'assistant', content: assistantReply },
+            ])
+        } catch (error) {
+            const detail = error?.response?.data?.detail || error?.message || 'AI assistant request failed.'
+            setAiError(detail)
+        } finally {
+            setAiLoading(false)
+            setAiInput('')
+        }
     }
 
     return (
@@ -108,19 +121,6 @@ const Contact = () => {
                             </div>
                         ))}
 
-                        <div className="faq-card">
-                            <Bot className="faq-icon" />
-                            <h3 className="faq-title">Try Our AI Assistant</h3>
-                            <p className="faq-text">
-                                Get instant answers to common questions about our services, pricing, and repair process.
-                            </p>
-                            <button
-                                onClick={() => setShowAIChat(!showAIChat)}
-                                className="faq-link"
-                            >
-                                {showAIChat ? 'Close AI Chat' : 'Start AI Chat'} →
-                            </button>
-                        </div>
 
                         <div className="faq-card">
                             <MessageSquare className="faq-icon" />
@@ -133,6 +133,21 @@ const Contact = () => {
                             </a>
                         </div>
                     </div>
+
+                    <div className="faq-card">
+                        <Bot className="faq-icon" />
+                        <h3 className="faq-title">Try Our AI Assistant</h3>
+                        <p className="faq-text">
+                            Get instant answers to common questions about our services, pricing, and repair process.
+                        </p>
+                        <button
+                            onClick={() => setShowAIChat(!showAIChat)}
+                            className="faq-link"
+                        >
+                            {showAIChat ? 'Close AI Chat' : 'Start AI Chat'} →
+                        </button>
+                    </div>
+
 
                     <div className="contact-form-section">
                         {showAIChat && (
@@ -149,34 +164,47 @@ const Contact = () => {
                                         <X className="ai-chat-icon" />
                                     </button>
                                 </div>
-                                <div className="ai-chat-messages">
-                                    {aiMessages.map((msg, idx) => (
-                                        <div
-                                            key={idx}
-                                            className={`ai-message ${msg.role}`}
-                                        >
-                                            {msg.content}
-                                        </div>
-                                    ))}
+                                <div className="ai-chat-body">
+                                    <div className="ai-chat-messages">
+                                        {aiMessages.map((msg, idx) => (
+                                            <div
+                                                key={idx}
+                                                className={`ai-message ${msg.role}`}
+                                            >
+                                                {msg.content}
+                                            </div>
+                                        ))}
+                                    </div>
                                 </div>
-                                <form onSubmit={handleAISubmit} className="ai-chat-form">
-                                    <input
-                                        type="text"
-                                        value={aiInput}
-                                        onChange={(e) => setAiInput(e.target.value)}
-                                        placeholder="Ask me anything..."
-                                        className="ai-chat-input"
-                                    />
-                                    <button
-                                        type="submit"
-                                        className="ai-chat-submit"
-                                    >
-                                        <Send className="ai-chat-icon" />
-                                    </button>
-                                </form>
-                                <p className="ai-chat-notice">
-                                    AI responses will be enhanced when backend is configured
-                                </p>
+                                <div className="ai-chat-footer">
+                                    {aiError && (
+                                        <p className="ai-chat-error" style={{ color: '#e74c3c', marginBottom: '0.5rem' }}>
+                                            {aiError}
+                                        </p>
+                                    )}
+                                    <form onSubmit={handleAISubmit} className="ai-chat-form">
+                                        <input
+                                            type="text"
+                                            value={aiInput}
+                                            onChange={(e) => setAiInput(e.target.value)}
+                                            placeholder="Ask me anything..."
+                                            className="ai-chat-input"
+                                            disabled={aiLoading}
+                                        />
+                                        <button
+                                            type="submit"
+                                            className="ai-chat-submit"
+                                            disabled={aiLoading}
+                                        >
+                                            <Send className="ai-chat-icon" />
+                                        </button>
+                                    </form>
+                                    <p className="ai-chat-notice">
+                                        {isAuthenticated
+                                            ? 'AI assistant can use your repair history automatically and optionally your note.'
+                                            : 'You can use this assistant without signing in; add a note to help it understand your issue.'}
+                                    </p>
+                                </div>
                             </div>
                         )}
 
@@ -318,16 +346,20 @@ const Contact = () => {
                     <div className="map-wrapper">
                         <iframe
                             title="Peap Technologies location - Kampala"
-                            src="https://www.openstreetmap.org/export/embed.html?bbox=32.55%2C0.32%2C32.62%2C0.37&layer=mapnik&marker=0.3476%2C32.5825"
+
+                            // todo the actual location of the shop just change the codinatez
+                            src="https://www.google.com/maps?q=0.3476,32.5825+(Peap+Technologies)&hl=en&z=15&output=embed"
                             className="map-iframe"
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
                         />
                         <a
-                            href="https://www.openstreetmap.org/?mlat=0.3476&mlon=32.5825#map=14/0.3476/32.5825"
+                            href="https://www.google.com/maps/search/?api=1&query=Peap+Technologies+Kampala"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="map-link"
                         >
-                            <MapPin className="map-link-icon" /> View larger map (OpenStreetMap)
+                            <MapPin className="map-link-icon" /> View Peap Technologies on Google Maps
                         </a>
                     </div>
                 </div>

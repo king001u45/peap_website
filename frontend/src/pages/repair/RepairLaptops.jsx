@@ -1,19 +1,12 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Laptop, ArrowRight, CheckCircle, DollarSign } from 'lucide-react'
+import { Laptop, ArrowRight, CheckCircle } from 'lucide-react'
+import { REPAIR_SERVICES } from '../../config/prices'
+import ServicePrice from '../../components/repair/ServicePrice'
 import '../../styles/RepairLaptops.css'
 
 const RepairLaptops = () => {
-  const services = [
-    { 'name': 'Screen Replacement', 'desc': 'LCD, LED, and touch screen repairs', 'price': '149.99' },
-    { 'name': 'Keyboard Replacement', 'desc': 'Individual keys or full keyboard', 'price': '79.99' },
-    { 'name': 'Battery Replacement', 'desc': 'Genuine laptop batteries', 'price': '89.99' },
-    { 'name': 'Hard Drive Upgrade', 'desc': 'HDD to SSD conversion and upgrades', 'price': '99.99' },
-    { 'name': 'RAM Upgrade', 'desc': 'Memory expansion for better performance', 'price': '69.99' },
-    { 'name': 'Virus Removal', 'desc': 'Complete malware and virus cleanup', 'price': '59.99' },
-    { 'name': 'Data Recovery', 'desc': 'Recover lost or deleted files', 'price': '129.99' },
-    { 'name': 'Motherboard Repair', 'desc': 'Component-level repairs', 'price': '179.99' }
-  ]
+  const services = REPAIR_SERVICES.laptops
 
   const features = [
     'Free system health check',
@@ -60,8 +53,7 @@ const RepairLaptops = () => {
               <p className="service-desc">{service.desc}</p>
               <div className="service-footer">
                 <div className="service-price">
-                  <DollarSign className="icon-sm" />
-                  <span>{service.price}</span>
+                  <ServicePrice priceUgx={service.priceUgx} />
                 </div>
                 <Link to="/repairs/new" state={{ service }} className="service-book-link">
                   Book Now

@@ -1,19 +1,12 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Code, ArrowRight, CheckCircle, DollarSign } from 'lucide-react'
+import { Code, ArrowRight, CheckCircle } from 'lucide-react'
+import { REPAIR_SERVICES } from '../../config/prices'
+import ServicePrice from '../../components/repair/ServicePrice'
 import '../../styles/RepairProgramming.css'
 
 const RepairProgramming = () => {
-  const services = [
-    { 'name': 'Arduino Programming', 'desc': 'Custom sketches and libraries', 'price': '79.99' },
-    { 'name': 'Raspberry Pi Setup', 'desc': 'OS installation and configuration', 'price': '69.99' },
-    { 'name': 'Firmware Development', 'desc': 'Custom firmware for devices', 'price': '149.99' },
-    { 'name': 'PCB Design', 'desc': 'Circuit board design and layout', 'price': '199.99' },
-    { 'name': 'IoT Solutions', 'desc': 'Smart home and automation', 'price': '129.99' },
-    { 'name': 'Sensor Integration', 'desc': 'Temperature, motion, and more', 'price': '89.99' },
-    { 'name': 'Microcontroller Repair', 'desc': 'ESP32, STM32, PIC repairs', 'price': '59.99' },
-    { 'name': 'Code Debugging', 'desc': 'Fix and optimize your code', 'price': '99.99' }
-  ]
+  const services = REPAIR_SERVICES.programming
 
   const features = [
     'Free project consultation',
@@ -60,8 +53,7 @@ const RepairProgramming = () => {
               <p className="service-desc">{service.desc}</p>
               <div className="service-footer">
                 <div className="service-price">
-                  <DollarSign className="icon-sm" />
-                  <span>{service.price}</span>
+                  <ServicePrice priceUgx={service.priceUgx} />
                 </div>
                 <Link to="/repairs/new" state={{ service }} className="service-book-link">
                   Book Now

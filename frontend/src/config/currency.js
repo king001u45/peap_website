@@ -4,7 +4,8 @@
  * Primary currency:   UGX (Uganda Shillings) — stored in DB
  * Secondary currency: USD (US Dollars)        — display only
  *
- * To change currencies, update this file only.
+ * Service amounts: edit frontend/src/config/prices.js (UGX only).
+ * To change currency codes or formatters, update this file.
  * The exchange rate is fetched live from the backend on app load.
  */
 

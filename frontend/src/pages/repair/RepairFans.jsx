@@ -1,19 +1,12 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Fan, ArrowRight, CheckCircle, DollarSign } from 'lucide-react'
+import { Fan, ArrowRight, CheckCircle } from 'lucide-react'
+import { REPAIR_SERVICES } from '../../config/prices'
+import ServicePrice from '../../components/repair/ServicePrice'
 import '../../styles/RepairFans.css'
 
 const RepairFans = () => {
-  const services = [
-    { 'name': 'Fan Motor Replacement', 'desc': 'Ceiling and standing fans', 'price': '49.99' },
-    { 'name': 'Regulator Repair', 'desc': 'Speed control and regulators', 'price': '29.99' },
-    { 'name': 'Capacitor Replacement', 'desc': 'Fix starting issues', 'price': '24.99' },
-    { 'name': 'Blade Balancing', 'desc': 'Reduce noise and wobble', 'price': '34.99' },
-    { 'name': 'Small Appliance Repair', 'desc': 'Irons, kettles, blenders', 'price': '39.99' },
-    { 'name': 'Wiring Repair', 'desc': 'Electrical safety checks', 'price': '44.99' },
-    { 'name': 'Remote Control Repair', 'desc': 'Universal remote programming', 'price': '29.99' },
-    { 'name': 'Power Tool Repair', 'desc': 'Drills, saws, and more', 'price': '59.99' }
-  ]
+  const services = REPAIR_SERVICES.fans
 
   const features = [
     'Safety inspection included',
@@ -60,8 +53,7 @@ const RepairFans = () => {
               <p className="service-desc">{service.desc}</p>
               <div className="service-footer">
                 <div className="service-price">
-                  <DollarSign className="icon-sm" />
-                  <span>{service.price}</span>
+                  <ServicePrice priceUgx={service.priceUgx} />
                 </div>
                 <Link to="/repairs/new" state={{ service }} className="service-book-link">
                   Book Now

@@ -18,6 +18,7 @@ import '../../styles/Register.css'
 const Register = () => {
   const navigate = useNavigate()
   const setAuth = useAuthStore((state) => state.setAuth)
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID
   const { register, handleSubmit, watch, formState: { errors } } = useForm()
   const password = watch('password')
 
@@ -160,7 +161,12 @@ const Register = () => {
           </button>
         </form>
 
-        <GoogleSignIn />
+        {googleClientId && (
+          <div className="oauth-section">
+            <div className="auth-divider"><span>or continue with</span></div>
+            <GoogleSignIn />
+          </div>
+        )}
       </div>
     </div>
   )

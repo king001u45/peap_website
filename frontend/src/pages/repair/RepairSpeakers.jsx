@@ -1,19 +1,12 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Speaker, ArrowRight, CheckCircle, DollarSign } from 'lucide-react'
+import { Speaker, ArrowRight, CheckCircle } from 'lucide-react'
+import { REPAIR_SERVICES } from '../../config/prices'
+import ServicePrice from '../../components/repair/ServicePrice'
 import '../../styles/RepairSpeakers.css'
 
 const RepairSpeakers = () => {
-  const services = [
-    { 'name': 'Speaker Reconing', 'desc': 'Repair blown woofers and speakers', 'price': '79.99' },
-    { 'name': 'Amplifier Repair', 'desc': 'Fix power and audio amplifiers', 'price': '99.99' },
-    { 'name': 'Headphone Jack Repair', 'desc': 'Replace broken audio jacks', 'price': '39.99' },
-    { 'name': 'Bluetooth Module', 'desc': 'Wireless connectivity repairs', 'price': '59.99' },
-    { 'name': 'Cable Replacement', 'desc': 'Audio and power cable repairs', 'price': '29.99' },
-    { 'name': 'Volume Control Repair', 'desc': 'Fix potentiometers and controls', 'price': '44.99' },
-    { 'name': 'Sound System Setup', 'desc': 'Installation and calibration', 'price': '89.99' },
-    { 'name': 'Microphone Repair', 'desc': 'Studio and device mic repairs', 'price': '49.99' }
-  ]
+  const services = REPAIR_SERVICES.speakers
 
   const features = [
     'Professional audio testing',
@@ -60,8 +53,7 @@ const RepairSpeakers = () => {
               <p className="service-desc">{service.desc}</p>
               <div className="service-footer">
                 <div className="service-price">
-                  <DollarSign className="icon-sm" />
-                  <span>{service.price}</span>
+                  <ServicePrice priceUgx={service.priceUgx} />
                 </div>
                 <Link to="/repairs/new" state={{ service }} className="service-book-link">
                   Book Now

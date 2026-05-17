@@ -1,19 +1,12 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Smartphone, ArrowRight, CheckCircle, DollarSign } from 'lucide-react'
+import { Smartphone, ArrowRight, CheckCircle } from 'lucide-react'
+import { REPAIR_SERVICES } from '../../config/prices'
+import ServicePrice from '../../components/repair/ServicePrice'
 import '../../styles/RepairMobiles.css'
 
 const RepairMobiles = () => {
-  const services = [
-    { 'name': 'Screen Replacement', 'desc': 'Cracked or broken screens for all brands', 'price': '89.99' },
-    { 'name': 'Battery Replacement', 'desc': 'Original and compatible batteries', 'price': '59.99' },
-    { 'name': 'Charging Port Repair', 'desc': 'Fix loose or broken charging ports', 'price': '49.99' },
-    { 'name': 'Water Damage Repair', 'desc': 'Complete diagnostic and cleaning service', 'price': '79.99' },
-    { 'name': 'Camera Repair', 'desc': 'Front and rear camera replacements', 'price': '69.99' },
-    { 'name': 'Speaker/Mic Repair', 'desc': 'Audio issues and replacements', 'price': '54.99' },
-    { 'name': 'Software Issues', 'desc': 'OS updates, virus removal, data recovery', 'price': '44.99' },
-    { 'name': 'Tablet Screen Repair', 'desc': 'iPad and Android tablet screens', 'price': '129.99' }
-  ]
+  const services = REPAIR_SERVICES.mobiles
 
   const features = [
     'Same-day service available for most repairs',
@@ -60,8 +53,7 @@ const RepairMobiles = () => {
               <p className="service-desc">{service.desc}</p>
               <div className="service-footer">
                 <div className="service-price">
-                  <DollarSign className="icon-sm" />
-                  <span>{service.price}</span>
+                  <ServicePrice priceUgx={service.priceUgx} />
                 </div>
                 <Link to="/repairs/new" state={{ service }} className="service-book-link">
                   Book Now

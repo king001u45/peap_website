@@ -39,8 +39,9 @@
 ============================================================================ */
 .services-page {
   min-height: 100vh;
-  background: var(--bg-gradient-radial);
-  background-image: url('../assets/Repairs.jpg');
+  background:
+    linear-gradient(var(--bg-image-overlay), var(--bg-image-overlay)),
+    url("../assets/Repairs.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -202,13 +203,13 @@
 }
 
 .category-btn:not(.active):hover {
-  box-shadow: 
+  box-shadow:
     -6px -6px 12px rgba(255, 255, 255, 0.9),
     6px 6px 12px rgba(163, 177, 198, 0.8);
 }
 
 [data-theme="dark"] .category-btn:not(.active):hover {
-  box-shadow: 
+  box-shadow:
     -6px -6px 12px rgba(58, 63, 82, 0.7),
     6px 6px 12px rgba(0, 0, 0, 0.9);
 }
