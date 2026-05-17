@@ -12,3 +12,4 @@ python-decouple
 qrcode
 reportlab
 requests
+google-auth

@@ -51,6 +51,7 @@ api.interceptors.response.use(
 export const authAPI = {
   register: (data) => api.post('/auth/register/', data),
   login: (data) => api.post('/auth/login/', data),
+  googleAuth: (id_token) => api.post('/auth/google/', { id_token }),
   login2fa: (data) => api.post('/auth/login/2fa/', data),
   logout: (refresh) => api.post('/auth/logout/', { refresh }),
   tokenRefresh: (refresh) => api.post('/auth/token/refresh/', { refresh }),
@@ -87,9 +88,8 @@ export const repairsAPI = {
     form.append('file', file)
     form.append('file_type', fileType)
     if (description) form.append('description', description)
-    return api.post(`/repairs/${id}/files/`, form, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
+    // Do not set Content-Type — browser must add multipart boundary
+    return api.post(`/repairs/${id}/files/`, form)
   },
 }
 

@@ -7,6 +7,8 @@ import { UserPlus } from 'lucide-react'
 import { authAPI } from '../../services/api'
 import { getApiErrorMessage } from '../../config/api'
 import useAuthStore from '../../store/authStore'
+import { completeAuth } from '../../utils/completeAuth'
+import GoogleSignIn from '../../components/auth/GoogleSignIn'
 import '../../styles/Register.css'
 
 /**
@@ -23,18 +25,10 @@ const Register = () => {
     mutationFn: authAPI.register,
     onSuccess: async (response) => {
       const data = response.data
-      // API returns access + refresh tokens on registration
       if (data.access && data.refresh) {
-        localStorage.setItem('access', data.access)
-        localStorage.setItem('refresh', data.refresh)
-        try {
-          const profileRes = await authAPI.getProfile()
-          setAuth(profileRes.data, data.access, data.refresh)
-        } catch {
-          setAuth(data.user || {}, data.access, data.refresh)
-        }
-        toast.success('Account created! Welcome to PEAP Technologies.')
-        navigate('/dashboard')
+        await completeAuth(data, setAuth, navigate, {
+          successMessage: 'Account created! Welcome to PEAP Technologies.',
+        })
       } else {
         toast.success('Account created! Please sign in.')
         navigate('/login')
@@ -165,6 +159,8 @@ const Register = () => {
             {registerMutation.isPending ? 'Creating account...' : 'Create account'}
           </button>
         </form>
+
+        <GoogleSignIn />
       </div>
     </div>
   )

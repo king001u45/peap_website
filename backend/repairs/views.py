@@ -1,6 +1,7 @@
 from rest_framework import generics, status, permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework.parsers import MultiPartParser, FormParser
 from django.utils import timezone
 
 from .models import RepairOrder, RepairFile, StatusHistory
@@ -146,6 +147,7 @@ class RepairCostUpdateView(APIView):
 
 class RepairFileUploadView(APIView):
     """Upload a file (photo, doc) to a repair order."""
+    parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request, pk):
         try:
@@ -165,7 +167,10 @@ class RepairFileUploadView(APIView):
         log_activity(request.user, 'file_uploaded',
                      f'File uploaded to Repair #{repair.id}', repair=repair)
 
-        return Response(RepairFileSerializer(repair_file).data, status=status.HTTP_201_CREATED)
+        return Response(
+            RepairFileSerializer(repair_file, context={'request': request}).data,
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class CustomerRepairListView(generics.ListAPIView):

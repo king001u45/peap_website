@@ -1,9 +1,6 @@
-# at the very top, before services:
+# Secrets live in backend/.env (never commit that file).
+# Start stack:  docker compose --env-file backend/.env up -d
 name: peap
-
-x-env: &env
-  env_file:
-    - ./backend/.env
 
 services:
   # ── React build (runs once, then exits) ──────────────────
@@ -18,14 +15,16 @@ services:
   # ── PostgreSQL ───────────────────────────────────────────
   db:
     image: postgres:16-alpine
+    env_file:
+    - ./backend/.env
     environment:
-      POSTGRES_DB: peap_db
-      POSTGRES_USER: peap_user
-      POSTGRES_PASSWORD: king001u@
+      POSTGRES_DB: ${DB_NAME:-peap_db}
+      POSTGRES_USER: ${DB_USER:-peap_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in backend/.env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U peap_user -d peap_db"]
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 10s
       timeout: 5s
       retries: 5

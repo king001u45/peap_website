@@ -1,3 +1,5 @@
+from decouple import UndefinedValueError, config
+from django.core.exceptions import ImproperlyConfigured
 from .base import *
 
 
@@ -5,16 +7,31 @@ print("RUNNING IN PRODUCTION")
 
 DEBUG = False
 
+# Require secrets in production — no insecure defaults
+try:
+    SECRET_KEY = config("SECRET_KEY")
+except UndefinedValueError as exc:
+    raise ImproperlyConfigured(
+        "SECRET_KEY must be set in backend/.env for production."
+    ) from exc
+
 ALLOWED_HOSTS = config(
     "ALLOWED_HOSTS", cast=lambda v: [s.strip() for s in v.split(",")]
 )
 
+def _require_env(key: str) -> str:
+    try:
+        return config(key)
+    except UndefinedValueError as exc:
+        raise ImproperlyConfigured(f"{key} must be set in backend/.env for production.") from exc
+
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": config("DB_NAME"),
-        "USER": config("DB_USER"),
-        "PASSWORD": config("DB_PASSWORD"),
+        "NAME": _require_env("DB_NAME"),
+        "USER": _require_env("DB_USER"),
+        "PASSWORD": _require_env("DB_PASSWORD"),
         "HOST": config("DB_HOST", default="db"),
         "PORT": config("DB_PORT", default="5432"),
     }

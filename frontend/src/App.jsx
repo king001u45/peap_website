@@ -52,6 +52,7 @@ import WhyExpertTechnicians from './pages/info/WhyExpertTechnicians'
 import WhyWarranty from './pages/info/WhyWarranty'
 
 import useAuthStore from './store/authStore'
+import { getPostLoginPath } from './utils/authRedirect'
 
 const ProtectedRoute = ({ children, requiredRoles }) => {
   const { isAuthenticated, user } = useAuthStore()
@@ -63,8 +64,14 @@ const ProtectedRoute = ({ children, requiredRoles }) => {
 }
 
 const GuestRoute = ({ children }) => {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
-  return !isAuthenticated ? children : <Navigate to="/dashboard" />
+  const { isAuthenticated, user } = useAuthStore()
+  if (!isAuthenticated) return children
+  const path = getPostLoginPath(user)
+  if (path === '/admin/') {
+    window.location.href = path
+    return null
+  }
+  return <Navigate to={path} replace />
 }
 
 const RoleDashboard = () => {

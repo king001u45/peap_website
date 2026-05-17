@@ -22,7 +22,7 @@ jobs:
           fi
 
       - name: Build and start containers
-        run: docker compose up --build -d
+        run: docker compose --env-file backend/.env up --build -d
 
       - name: Run migrations
         run: docker compose exec -T backend python manage.py migrate

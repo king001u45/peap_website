@@ -34,11 +34,15 @@ const NewRepair = () => {
 
       // 2. Upload any attached photos
       if (images.length > 0) {
-        await Promise.allSettled(
+        const uploads = await Promise.allSettled(
           images.map((img) =>
             repairsAPI.uploadFile(repairId, img.file, 'device_photo', 'Device photo')
           )
         )
+        const failed = uploads.filter((u) => u.status === 'rejected').length
+        if (failed > 0) {
+          toast.error(`${failed} photo(s) could not be uploaded. You can add them from the repair page.`)
+        }
       }
       return res
     },

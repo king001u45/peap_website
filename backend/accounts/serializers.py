@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth import authenticate
+from django.contrib.auth import get_user_model
 import pyotp
 import qrcode
 import qrcode.image.svg
@@ -8,6 +9,9 @@ import io
 import base64
 
 from .models import User
+from core.media_urls import build_media_url
+
+UserModel = get_user_model()
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -19,14 +23,16 @@ class RegisterSerializer(serializers.ModelSerializer):
         fields = ['username', 'email', 'password', 'password2', 'first_name', 'last_name', 'phone', 'address']
 
     def validate_email(self, value):
-        if User.objects.filter(email__iexact=value).exists():
+        email = value.lower().strip()
+        if UserModel.objects.filter(email__iexact=email).exists():
             raise serializers.ValidationError('An account with this email already exists.')
-        return value.lower()
+        return email
 
     def validate_username(self, value):
-        if User.objects.filter(username__iexact=value).exists():
+        username = value.strip()
+        if UserModel.objects.filter(username__iexact=username).exists():
             raise serializers.ValidationError('This username is already taken.')
-        return value
+        return username
 
     def validate(self, attrs):
         if attrs['password'] != attrs['password2']:
@@ -36,7 +42,7 @@ class RegisterSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         validated_data.pop('password2')
         password = validated_data.pop('password')
-        user = User(**validated_data)
+        user = UserModel(**validated_data)
         user.set_password(password)
         user.role = User.Role.CUSTOMER
         user.save()
@@ -50,9 +56,15 @@ class UserSerializer(serializers.ModelSerializer):
             'id', 'username', 'email', 'first_name', 'last_name',
             'role', 'phone', 'address', 'profile_picture',
             'is_available', 'skills', 'location',
-            'is_2fa_enabled', 'created_at'
+            'is_2fa_enabled', 'is_superuser', 'is_staff',
+            'created_at',
         ]
-        read_only_fields = ['id', 'role', 'created_at']
+        read_only_fields = ['id', 'role', 'created_at', 'is_superuser', 'is_staff']
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['profile_picture'] = build_media_url(instance.profile_picture, self.context.get('request'))
+        return data
 
 
 class TechnicianCreateSerializer(serializers.ModelSerializer):
@@ -64,18 +76,20 @@ class TechnicianCreateSerializer(serializers.ModelSerializer):
         fields = ['username', 'email', 'password', 'first_name', 'last_name', 'phone', 'skills', 'location']
 
     def validate_email(self, value):
-        if User.objects.filter(email__iexact=value).exists():
+        email = value.lower().strip()
+        if UserModel.objects.filter(email__iexact=email).exists():
             raise serializers.ValidationError('An account with this email already exists.')
-        return value.lower()
+        return email
 
     def validate_username(self, value):
-        if User.objects.filter(username__iexact=value).exists():
+        username = value.strip()
+        if UserModel.objects.filter(username__iexact=username).exists():
             raise serializers.ValidationError('This username is already taken.')
-        return value
+        return username
 
     def create(self, validated_data):
         password = validated_data.pop('password')
-        user = User(**validated_data)
+        user = UserModel(**validated_data)
         user.set_password(password)
         user.role = User.Role.TECHNICIAN
         user.save()

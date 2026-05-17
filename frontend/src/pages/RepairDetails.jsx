@@ -11,6 +11,7 @@ import {
 import { repairsAPI, disputesAPI, reviewsAPI, billingAPI } from '../services/api'
 import useAuthStore from '../store/authStore'
 import { formatPrice } from '../config/currency'
+import { resolveMediaUrl } from '../utils/mediaUrl'
 
 const isStaff = (role) => ['technician', 'manager', 'admin'].includes(role)
 const isManager = (role) => ['manager', 'admin'].includes(role)
@@ -198,14 +199,26 @@ const RepairDetails = () => {
               {repair.files?.length > 0 && (
                 <div className="info-card">
                   <h2 className="card-title"><FileText className="icon-sm" /> Files</h2>
-                  {repair.files.map((f) => (
-                    <div key={f.id} style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem', alignItems: 'center' }}>
-                      <FileText className="icon-sm" />
-                      <a href={f.file} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)' }}>
-                        {f.description || f.file_type || 'File'}
-                      </a>
-                    </div>
-                  ))}
+                  {repair.files.map((f) => {
+                    const url = resolveMediaUrl(f.file)
+                    const isImage = url && /\.(jpe?g|png|gif|webp)$/i.test(url)
+                    return (
+                      <div key={f.id} style={{ marginBottom: '0.75rem' }}>
+                        {isImage ? (
+                          <a href={url} target="_blank" rel="noopener noreferrer">
+                            <img src={url} alt={f.description || 'Repair file'} style={{ maxWidth: '100%', maxHeight: 200, borderRadius: 8 }} />
+                          </a>
+                        ) : (
+                          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                            <FileText className="icon-sm" />
+                            <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-primary)' }}>
+                              {f.description || f.file_type || 'File'}
+                            </a>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
                 </div>
               )}
 

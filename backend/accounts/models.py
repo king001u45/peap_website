@@ -1,8 +1,16 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
-
-
 class User(AbstractUser):
+    # Enforce unique email at database level (username is already unique on AbstractUser)
+    email = models.EmailField('email address', unique=True, blank=True)
+
+    google_id = models.CharField(
+        max_length=255,
+        unique=True,
+        null=True,
+        blank=True,
+        help_text='Google account subject id for OAuth sign-in',
+    )
     class Role(models.TextChoices):
         CUSTOMER = 'customer', 'Customer'
         TECHNICIAN = 'technician', 'Technician'

@@ -19,7 +19,7 @@ zip -r peap_website.zip peap_website --exclude "*/\.venv/*" --exclude "*/node_mo
 - Open PowerShell in the project folder and run:
 
 ```powershell
-docker compose up --build -d
+docker compose --env-file backend/.env up --build -d
 ```
 
 That's it. Docker will rebuild everything on Windows and the site will be on `http://localhost`.

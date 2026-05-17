@@ -3,32 +3,18 @@ import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
-import { LogIn, User, UserCog, Shield, KeyRound } from 'lucide-react'
+import { LogIn, KeyRound } from 'lucide-react'
 import { authAPI } from '../../services/api'
 import { getApiErrorMessage } from '../../config/api'
+import { completeAuth } from '../../utils/completeAuth'
 import useAuthStore from '../../store/authStore'
+import GoogleSignIn from '../../components/auth/GoogleSignIn'
 import '../../styles/Login.css'
-
-const LOGIN_AS_OPTIONS = {
-  customer: {
-    label: 'Customer',
-    description: 'Book repairs, track orders, make payments',
-    icon: User,
-    showSignUp: true,
-  },
-  staff: {
-    label: 'Technician / Admin',
-    description: 'Login only — accounts are created by administrators',
-    icon: UserCog,
-    showSignUp: false,
-  },
-}
 
 const Login = () => {
   const navigate = useNavigate()
   const setAuth = useAuthStore((state) => state.setAuth)
-  const [loginAs, setLoginAs] = useState(null)
-  const [twoFaState, setTwoFaState] = useState(null) // { user_id }
+  const [twoFaState, setTwoFaState] = useState(null)
   const { register, handleSubmit, formState: { errors } } = useForm()
   const { register: register2fa, handleSubmit: handleSubmit2fa, formState: { errors: errors2fa } } = useForm()
 
@@ -36,24 +22,11 @@ const Login = () => {
     mutationFn: authAPI.login,
     onSuccess: async (response) => {
       const data = response.data
-
-      // 2FA required
       if (data.requires_2fa) {
         setTwoFaState({ user_id: data.user_id })
         return
       }
-
-      // Normal login — store tokens and fetch profile
-      localStorage.setItem('access', data.access)
-      localStorage.setItem('refresh', data.refresh)
-      try {
-        const profileRes = await authAPI.getProfile()
-        setAuth(profileRes.data, data.access, data.refresh)
-      } catch {
-        setAuth(data.user || {}, data.access, data.refresh)
-      }
-      toast.success('Login successful!')
-      navigate('/dashboard')
+      await completeAuth(data, setAuth, navigate)
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, 'Invalid username or password'))
@@ -63,17 +36,7 @@ const Login = () => {
   const twoFaMutation = useMutation({
     mutationFn: authAPI.login2fa,
     onSuccess: async (response) => {
-      const data = response.data
-      localStorage.setItem('access', data.access)
-      localStorage.setItem('refresh', data.refresh)
-      try {
-        const profileRes = await authAPI.getProfile()
-        setAuth(profileRes.data, data.access, data.refresh)
-      } catch {
-        setAuth(data.user || {}, data.access, data.refresh)
-      }
-      toast.success('Login successful!')
-      navigate('/dashboard')
+      await completeAuth(response.data, setAuth, navigate)
     },
     onError: () => toast.error('Invalid 2FA code'),
   })
@@ -81,7 +44,6 @@ const Login = () => {
   const onSubmit = (data) => loginMutation.mutate(data)
   const on2faSubmit = (data) => twoFaMutation.mutate({ user_id: twoFaState.user_id, token: data.token })
 
-  // ── 2FA step ───────────────────────────────────────────────────────────────
   if (twoFaState) {
     return (
       <div className="login-container">
@@ -118,56 +80,14 @@ const Login = () => {
     )
   }
 
-  // ── Choose account type ────────────────────────────────────────────────────
-  if (loginAs === null) {
-    return (
-      <div className="login-container">
-        <div className="login-card login-choose-card">
-          <div className="login-header">
-            <div className="login-icon-wrapper"><LogIn className="login-icon" /></div>
-            <h2 className="login-title">Sign in</h2>
-            <p className="login-subtitle">Choose your account type to continue</p>
-          </div>
-          <div className="login-choose-options">
-            {Object.entries(LOGIN_AS_OPTIONS).map(([key, opt]) => {
-              const Icon = opt.icon
-              return (
-                <button key={key} type="button" className="login-choose-btn" onClick={() => setLoginAs(key)}>
-                  <Icon className="login-choose-icon" />
-                  <span className="login-choose-label">{opt.label}</span>
-                  <span className="login-choose-desc">{opt.description}</span>
-                </button>
-              )
-            })}
-          </div>
-          <p className="login-admin-hint">
-            <Shield className="icon-inline" />
-            Admin login: use the "Technician / Admin" option.
-          </p>
-        </div>
-      </div>
-    )
-  }
-
-  const opt = LOGIN_AS_OPTIONS[loginAs]
-
   return (
     <div className="login-container">
       <div className="login-card">
-        <button type="button" className="login-back-type" onClick={() => setLoginAs(null)}>
-          ← Change account type
-        </button>
         <div className="login-header">
           <div className="login-icon-wrapper"><LogIn className="login-icon" /></div>
-          <h2 className="login-title">
-            {loginAs === 'customer' ? 'Customer sign in' : 'Technician / Admin sign in'}
-          </h2>
+          <h2 className="login-title">Sign in</h2>
           <p className="login-subtitle">
-            {opt.showSignUp ? (
-              <>New here? <Link to="/register" className="login-link">Create an account</Link></>
-            ) : (
-              'Accounts are created by an administrator.'
-            )}
+            New here? <Link to="/register" className="login-link">Create an account</Link>
           </p>
         </div>
 
@@ -205,6 +125,8 @@ const Login = () => {
             {loginMutation.isPending ? 'Signing in...' : 'Sign in'}
           </button>
         </form>
+
+        <GoogleSignIn onRequires2fa={setTwoFaState} />
       </div>
     </div>
   )

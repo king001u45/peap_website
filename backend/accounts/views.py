@@ -1,6 +1,7 @@
 from rest_framework import generics, status, permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
 from django.contrib.auth.tokens import default_token_generator
@@ -19,7 +20,17 @@ from .serializers import (
     ChangePasswordSerializer, PasswordResetRequestSerializer,
     PasswordResetConfirmSerializer, TOTPVerifySerializer, ProfileUpdateSerializer
 )
+from .google_auth import GoogleAuthError, verify_google_id_token, user_from_google_claims
 from core.permissions import IsAdminOrManager, IsAdmin
+
+
+def _auth_response(user, request):
+    refresh = RefreshToken.for_user(user)
+    return Response({
+        'user': UserSerializer(user, context={'request': request}).data,
+        'refresh': str(refresh),
+        'access': str(refresh.access_token),
+    })
 
 
 class RegisterView(generics.CreateAPIView):
@@ -33,10 +44,34 @@ class RegisterView(generics.CreateAPIView):
         user = serializer.save()
         refresh = RefreshToken.for_user(user)
         return Response({
-            'user': UserSerializer(user).data,
+            'user': UserSerializer(user, context={'request': request}).data,
             'refresh': str(refresh),
             'access': str(refresh.access_token),
         }, status=status.HTTP_201_CREATED)
+
+
+class GoogleAuthView(APIView):
+    """Sign in or register with a Google ID token from the frontend."""
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        id_token_raw = request.data.get('id_token') or request.data.get('credential')
+        if not id_token_raw:
+            return Response({'detail': 'Google id_token is required.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            claims = verify_google_id_token(id_token_raw)
+            user = user_from_google_claims(claims)
+        except GoogleAuthError as exc:
+            return Response({'detail': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+
+        if user.is_2fa_enabled:
+            return Response({'requires_2fa': True, 'user_id': user.id}, status=status.HTTP_200_OK)
+
+        from core.utils import log_activity
+        log_activity(user, 'login', f'{user.username} logged in via Google')
+
+        return _auth_response(user, request)
 
 
 class LoginView(APIView):
@@ -60,12 +95,7 @@ class LoginView(APIView):
         from core.utils import log_activity
         log_activity(user, 'login', f'{user.username} logged in')
 
-        refresh = RefreshToken.for_user(user)
-        return Response({
-            'user': UserSerializer(user).data,
-            'refresh': str(refresh),
-            'access': str(refresh.access_token),
-        })
+        return _auth_response(user, request)
 
 
 class LoginWith2FAView(APIView):
@@ -91,12 +121,7 @@ class LoginWith2FAView(APIView):
         from core.utils import log_activity
         log_activity(user, 'login', f'{user.username} logged in via 2FA')
 
-        refresh = RefreshToken.for_user(user)
-        return Response({
-            'user': UserSerializer(user).data,
-            'refresh': str(refresh),
-            'access': str(refresh.access_token),
-        })
+        return _auth_response(user, request)
 
 
 class LogoutView(APIView):
@@ -117,12 +142,19 @@ class LogoutView(APIView):
 class ProfileView(generics.RetrieveUpdateAPIView):
     """Get or update the authenticated user's profile."""
     serializer_class = ProfileUpdateSerializer
+    parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     def get_object(self):
         return self.request.user
 
     def retrieve(self, request, *args, **kwargs):
-        return Response(UserSerializer(request.user).data)
+        return Response(UserSerializer(request.user, context={'request': request}).data)
+
+    def update(self, request, *args, **kwargs):
+        response = super().update(request, *args, **kwargs)
+        if response.status_code == 200:
+            return Response(UserSerializer(self.get_object(), context={'request': request}).data)
+        return response
 
 
 class ChangePasswordView(APIView):

@@ -1,13 +1,21 @@
 from rest_framework import serializers
 from .models import RepairOrder, RepairFile, StatusHistory
 from accounts.serializers import UserSerializer
+from core.media_urls import build_media_url
 
 
 class RepairFileSerializer(serializers.ModelSerializer):
+    uploaded_by = serializers.PrimaryKeyRelatedField(read_only=True)
+
     class Meta:
         model = RepairFile
         fields = ['id', 'file', 'file_type', 'description', 'uploaded_by', 'created_at']
         read_only_fields = ['uploaded_by', 'created_at']
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['file'] = build_media_url(instance.file, self.context.get('request'))
+        return data
 
 
 class StatusHistorySerializer(serializers.ModelSerializer):

@@ -140,7 +140,7 @@ def setup_env():
 
     info(".env created ✓")
     warn(
-        "IMPORTANT: Open backend/.env and set SECRET_KEY and any other values before running."
+        "IMPORTANT: Open backend/.env and set SECRET_KEY, DB_PASSWORD, and all secrets before running."
     )
 
 

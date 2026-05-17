@@ -156,8 +156,8 @@ You need TWO terminal windows running at the same time:
 
 
 # First time
-docker compose up --build
+docker compose --env-file backend/.env up --build
 docker compose exec backend python manage.py createsuperuser
 
 # Every day after
-docker compose up -d
+docker compose --env-file backend/.env up -d

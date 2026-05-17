@@ -255,7 +255,7 @@ SECRET_KEY=your-long-random-secret-key
 
 DB_NAME=peap_db
 DB_USER=peap_user
-DB_PASSWORD=yourpassword
+DB_PASSWORD=your-strong-database-password
 DB_HOST=db
 DB_PORT=5432
 
@@ -382,7 +382,7 @@ sudo certbot renew --dry-run
 cd peap_website
 
 # Build images and start all containers
-docker compose up --build -d
+docker compose --env-file backend/.env up --build -d
 
 # Run database migrations
 docker compose exec backend python manage.py migrate
@@ -419,7 +419,7 @@ docker compose down
 
 # Pull latest code changes and rebuild
 git pull
-docker compose up --build -d
+docker compose --env-file backend/.env up --build -d
 
 # Check Nginx config is valid
 docker compose exec nginx nginx -t
@@ -433,7 +433,7 @@ Use this only to verify the **production** Docker stack before your domain and S
 Do not run `npm run dev` or `runserver` for public access.
 
 ```bash
-docker compose up --build -d
+docker compose --env-file backend/.env up --build -d
 ngrok http 80
 ```
 
@@ -442,7 +442,7 @@ Open the ngrok **https** URL in the browser. Register/login should hit `https://
 rebuild/restart after code changes:
 
 ```bash
-docker compose up --build -d
+docker compose --env-file backend/.env up --build -d
 docker compose restart backend
 ```
 
