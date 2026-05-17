@@ -1,0 +1,49 @@
+# Production deployment — manual only, after CI/CD on main.
+# Runs on your self-hosted runner (production server with Docker + backend/.env).
+
+name: Deploy Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      git_ref:
+        description: Git commit SHA or tag to deploy
+        required: true
+        type: string
+      run_migrations:
+        description: Run database migrations after deploy
+        required: true
+        default: true
+        type: boolean
+
+jobs:
+  deploy:
+    name: Deploy to production server
+    runs-on: self-hosted
+    environment: production
+
+    steps:
+      - name: Checkout release revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.git_ref }}
+
+      - name: Verify production env file
+        run: |
+          if [ ! -f ./backend/.env ]; then
+            echo "::error::backend/.env is missing on the runner. Create it on the server first."
+            exit 1
+          fi
+
+      - name: Build and start containers
+        run: docker compose --env-file backend/.env up --build -d
+
+      - name: Run migrations
+        if: inputs.run_migrations
+        run: docker compose --env-file backend/.env exec -T backend python manage.py migrate --noinput
+
+      - name: Collect static files
+        run: docker compose --env-file backend/.env exec -T backend python manage.py collectstatic --noinput
+
+      - name: Health check
+        run: docker compose --env-file backend/.env ps

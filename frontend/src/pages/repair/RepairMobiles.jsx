@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Smartphone, ArrowRight, CheckCircle, DollarSign, Clock } from 'lucide-react'
+import { Smartphone, ArrowRight, CheckCircle, DollarSign } from 'lucide-react'
 import '../../styles/RepairMobiles.css'
 
 const RepairMobiles = () => {

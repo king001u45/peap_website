@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import {
   Users, Package, TrendingUp, DollarSign, Clock,
   CheckCircle, AlertTriangle, ShieldCheck, Bell,
-  Activity, ChevronRight, Settings
+  Activity, ChevronRight
 } from 'lucide-react'
 import { analyticsAPI, repairsAPI, notificationsAPI, authAPI, activityAPI } from '../../services/api'
 import useAuthStore from '../../store/authStore'

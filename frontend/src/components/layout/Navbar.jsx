@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import {
     Wrench, LogOut, User, Home, Package, Info,
-    MessageSquare, Menu, X, ChevronDown, Bell,
+    MessageSquare, ChevronDown, Bell,
     TrendingUp, Users, FileText, AlertTriangle, Sun, Moon
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
@@ -106,7 +106,9 @@ const Navbar = () => {
         try {
             const refresh = localStorage.getItem('refresh')
             if (refresh) await authAPI.logout(refresh)
-        } catch {}
+        } catch {
+          // Best-effort token blacklist; clear local session regardless
+        }
         logout()
         toast.success('Logged out successfully')
         setUserMenuOpen(false)

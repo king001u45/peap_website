@@ -40,8 +40,8 @@ const Register = () => {
   })
 
   const onSubmit = (data) => {
-    const { password2_confirm, ...rest } = data
-    registerMutation.mutate({ ...rest, password2: data.password2_confirm })
+    const { password2_confirm: confirm, ...rest } = data
+    registerMutation.mutate({ ...rest, password2: confirm })
   }
 
   return (

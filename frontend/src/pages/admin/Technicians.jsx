@@ -19,7 +19,7 @@ const Technicians = () => {
     }),
   })
 
-  const { register, handleSubmit, formState: { errors }, reset } = useForm()
+  const { register, handleSubmit, reset } = useForm()
 
   const createMutation = useMutation({
     mutationFn: authAPI.createTechnician,

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { Fan, ArrowRight, CheckCircle, DollarSign, Clock } from 'lucide-react'
+import { Fan, ArrowRight, CheckCircle, DollarSign } from 'lucide-react'
 import '../../styles/RepairFans.css'
 
 const RepairFans = () => {

@@ -14,7 +14,6 @@ import { formatPrice } from '../config/currency'
 import { resolveMediaUrl } from '../utils/mediaUrl'
 
 const isStaff = (role) => ['technician', 'manager', 'admin'].includes(role)
-const isManager = (role) => ['manager', 'admin'].includes(role)
 
 const VALID_STATUSES = ['pending', 'assigned', 'in_progress', 'on_hold', 'completed', 'cancelled', 'disputed']
 

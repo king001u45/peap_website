@@ -7,7 +7,6 @@ export default defineConfig({
   server: {
     host: true,
     port: 3000,
-    // Allow ngrok / LAN hostnames (Vite 6 blocks unknown Host headers by default)
     allowedHosts: true,
     proxy: {
       '/api': {
@@ -21,6 +20,18 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
-    sourcemap: true
-  }
+    sourcemap: true,
+  },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.js',
+    include: ['src/**/*.{test,spec}.{js,jsx}'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text', 'lcov'],
+      include: ['src/**/*.{js,jsx}'],
+      exclude: ['src/main.jsx', 'src/test/**', 'src/pages/files/**'],
+    },
+  },
 })

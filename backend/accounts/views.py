@@ -303,4 +303,4 @@ class TechnicianListView(generics.ListAPIView):
     permission_classes = [permissions.IsAuthenticated, IsAdminOrManager]
 
     def get_queryset(self):
-        return User.objects.filter(role=User.Role.TECHNICIAN)
+        return User.objects.filter(role=User.Role.TECHNICIAN).order_by('username')

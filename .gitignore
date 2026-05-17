@@ -24,6 +24,7 @@ lib64/
 
 # Virtual environments
 .venv/
+.venv-ci/
 venv/
 env/
 ENV/
@@ -44,6 +45,8 @@ staticfiles/
 .coverage
 htmlcov/
 .pytest_cache/
+frontend/coverage/
+backend/test_media/
 
 # Celery / Django-Q
 celerybeat-schedule
